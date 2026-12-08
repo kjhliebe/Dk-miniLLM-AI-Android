@@ -3,13 +3,13 @@
 폰 안에서 **혼자 학습하는** 자모 단위 초경량 언어모델 다마고치.
 PC·서버·인터넷 없이도 학습과 대화가 되고, 원하면 🧠 외부 두뇌(Ollama/API)를 붙여 똑똑한 대화로 넘어갈 수 있다.
 
-- **APK 내려받기: [`dist/DK_Tamagotchi_v1.0.apk`](dist/DK_Tamagotchi_v1.0.apk)** (83,351 bytes · sha256: `f61f9e2fefd0555f2308f31d9ada5f8349a36c1dfa96ea1d0a1eabaf63402481`)
+- **APK 바로 내려받기: [DK_Tamagotchi_v1.0.apk 내려받기](https://github.com/kjhliebe/Dk-miniLLM-AI-Android/raw/main/dist/DK_Tamagotchi_v1.0.apk)** — 저장소 안 파일: [`dist/DK_Tamagotchi_v1.0.apk`](dist/DK_Tamagotchi_v1.0.apk) (83,351 bytes · sha256: `f61f9e2fefd0555f2308f31d9ada5f8349a36c1dfa96ea1d0a1eabaf63402481`)
 - 패키지: `com.dk.tamagotchi` · versionName `1.0.0` · minSdk 26 (Android 8.0+) · targetSdk 34
 - 권한: `INTERNET`, `ACCESS_NETWORK_STATE` (웹 검색 / 인터넷 자료 / 외부 두뇌 연결용, 저장 권한 없음 — SAF 사용)
 
 ## 설치
 
-1. 폰에서 [`dist/DK_Tamagotchi_v1.0.apk`](dist/DK_Tamagotchi_v1.0.apk) 를 내려받는다(또는 저장소를 클론해 폰으로 옮긴다).
+1. 폰에서 [DK_Tamagotchi_v1.0.apk 내려받기](https://github.com/kjhliebe/Dk-miniLLM-AI-Android/raw/main/dist/DK_Tamagotchi_v1.0.apk) 링크를 연다(또는 저장소를 클론해 `dist/` 의 APK를 폰으로 옮긴다).
 2. 파일을 눌러 설치 (알 수 없는 앱 설치 허용 필요).
 3. 첫 실행 시 바로 알(🥚) 상태로 시작. 밥을 주면 자란다.
 

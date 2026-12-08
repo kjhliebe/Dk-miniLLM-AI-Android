@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>engine test</title></head>
+<body>
+<pre id="out">running…</pre>
+<script src="../assets/www/js/tokenizer.js"></script>
+<script src="../assets/www/js/model.js"></script>
+<script src="../assets/www/js/data.js"></script>
+<script>
+(function () {
+  var results = [];
+  function ok(name, cond, detail) {
+    results.push({ name: name, pass: !!cond, detail: detail === undefined ? '' : detail });
+  }
+  try {
+    var T = window.DKTokenizer;
+    var LM = window.DKTinyLM;
+    var DS = window.DKDataset;
+
+    // 1. 토크나이저 왕복
+    // 영문은 소문자로, 어휘에 없는 기호(@,#)는 □ 로 정규화된다
+    var cases = [
+      ['안녕하세요 반갑습니다!', '안녕하세요 반갑습니다!'],
+      ['ESP32 보드로 센서를 읽는다.', 'esp32 보드로 센서를 읽는다.'],
+      ['물때는 하루에 두 번 들고 난다?', '물때는 하루에 두 번 들고 난다?'],
+      ['~! 가나다 123', '~! 가나다 123']
+    ];
+    var rtOk = true, rtDetail = [];
+    for (var i = 0; i < cases.length; i++) {
+      var back = T.decode(T.encode(cases[i][0]));
+      if (back !== cases[i][1]) { rtOk = false; rtDetail.push(cases[i][0] + ' -> ' + back); }
+    }
+    ok('tokenizer roundtrip', rtOk, rtDetail.join(' | ') || (cases.length + ' samples (영문 소문자 정규화 포함)'));
+    ok('vocab size <= 130', T.vocabSize() <= 130, 'vocab=' + T.vocabSize());
+    var f = T.frames(T.encode('안'));
+    ok('jamo frames 안', f.length >= 3 && f[0].raw === 'ㅇ' && f[1].raw === 'ㅇㅏ' && f[2].raw === 'ㅇㅏㄴ',
+       JSON.stringify(f.map(function (x) { return x.raw; })));
+
+    // 2. 학습 Loss 감소
+    var text = window.DKDATA.get('dialogue').text + '\n' + window.DKDATA.get('novel').text.slice(0, 3000);
+    var ds = new DS(text, 12);
+    ok('dataset has samples', ds.size() > 500, 'windows=' + ds.size());
+    var model = new LM({ ctx: 12, emb: 16, hidden: 96 });
+    ok('param count', model.paramCount() > 20000 && model.paramCount() < 60000, 'params=' + model.paramCount());
+    var t0 = performance.now();
+    var first = null, losses = [];
+    var rand = (function () { var s = 12345; return function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; })();
+    for (var s = 1; s <= 400; s++) {
+      var batch = ds.sample(rand, 8);
+      var l = model.trainBatch(batch);
+      losses.push(l);
+      if (s === 25) first = l;
+    }
+    var t1 = performance.now();
+    var avgFirst = losses.slice(0, 25).reduce(function (a, b) { return a + b; }, 0) / 25;
+    var avgLast = losses.slice(-25).reduce(function (a, b) { return a + b; }, 0) / 25;
+    ok('loss decreases', avgLast < avgFirst * 0.75, avgFirst.toFixed(3) + ' -> ' + avgLast.toFixed(3));
+    ok('final loss < 3.9', avgLast < 3.9, avgLast.toFixed(3));
+    ok('speed', true, (400 / ((t1 - t0) / 1000)).toFixed(1) + ' steps/s (400 steps in ' + ((t1 - t0) / 1000).toFixed(2) + 's)');
+
+    // 3. 생성
+    var gen = model.generate(T.encode('안녕', true), { maxTokens: 40, temp: 0.9, topK: 8, rand: rand });
+    ok('generate non-empty', gen.text.length > 0, JSON.stringify(gen.text));
+    var gen2 = model.generate(T.encode('', true), { maxTokens: 30, temp: 1.0, topK: 10, rand: rand });
+    ok('generate from BOS', gen2.text.length > 0, JSON.stringify(gen2.text));
+
+    // 4. 직렬화 왕복 (비트 단위 동일)
+    var json = model.toJSON();
+    var restored = LM.fromJSON(JSON.parse(JSON.stringify(json)));
+    var same = true, diff = 0;
+    ['E', 'W1', 'b1', 'W2', 'b2'].forEach(function (k) {
+      var a = model[k], b = restored[k];
+      if (a.length !== b.length) { same = false; return; }
+      for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) { same = false; diff++; }
+    });
+    ok('weights exact roundtrip', same, 'diff=' + diff);
+    ok('steps preserved', restored.steps === model.steps, restored.steps + ' vs ' + model.steps);
+    ok('b64 size', json.weights.E.length > 1000, 'E b64 len=' + json.weights.E.length);
+
+    // 5. 복원 후에도 학습이 이어지는가
+    var before = restored.steps;
+    restored.trainBatch(ds.sample(rand, 4));
+    ok('resume training', restored.steps === before + 1, before + ' -> ' + restored.steps);
+
+  } catch (e) {
+    results.push({ name: 'exception', pass: false, detail: String(e && e.stack || e) });
+  }
+  var pass = results.filter(function (r) { return r.pass; }).length;
+  document.getElementById('out').textContent = JSON.stringify({ pass: pass, total: results.length, results: results }, null, 1);
+  window.__DONE__ = true;
+})();
+</script>
+</body>
+</html>

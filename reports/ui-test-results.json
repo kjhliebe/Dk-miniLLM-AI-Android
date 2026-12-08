@@ -1,0 +1,147 @@
+{
+ "results": [
+  {
+   "name": "boot: stage egg",
+   "pass": true,
+   "detail": "🥚 알"
+  },
+  {
+   "name": "boot: no old-theme wording",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "train 600: steps",
+   "pass": true,
+   "detail": "{'steps': 600, 'loss': 1.6166107310499191}"
+  },
+  {
+   "name": "train: loss decreased",
+   "pass": true,
+   "detail": "1.6166107310499191"
+  },
+  {
+   "name": "stage after 600 = 첫 단어",
+   "pass": true,
+   "detail": "📜 첫 단어"
+  },
+  {
+   "name": "character dragon theme",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "stage after 4200 = 문장",
+   "pass": true,
+   "detail": "⚔️ 문장"
+  },
+  {
+   "name": "chat local reply",
+   "pass": true,
+   "detail": "기난 가둔 시가다 처고 짔씨현다."
+  },
+  {
+   "name": "web search toggle on",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "web search snippets shown",
+   "pass": true,
+   "detail": "['ESP32ESP-IDF – ESP32, ESP32-S, ESP32-C 및 ESP32-H 시리즈 SoC를 위한 에스프레시프의 공식 IoT 개발 프', 'ESP8266탐구하고 중국어 문서를 번역하도록 이끌었다. ESP8285는 1 MiB 플래시 메모리가 내장된 유사한 칩으로, 와이파이를 통해 연결']"
+  },
+  {
+   "name": "local mode search note",
+   "pass": true,
+   "detail": "내장 AI는 아직 검색 결과를 읽고 요약하지 못해요. 🧠 외부 두뇌를 연결하면 이 내용을 읽고 답해 줘요."
+  },
+  {
+   "name": "search results relevant",
+   "pass": true,
+   "detail": "ESP32"
+  },
+  {
+   "name": "collect article",
+   "pass": true,
+   "detail": "아두이노 / 위키백과 · 14,857자"
+  },
+  {
+   "name": "book saved",
+   "pass": true,
+   "detail": "1권"
+  },
+  {
+   "name": "collect -> training data",
+   "pass": true,
+   "detail": "['ESP32']"
+  },
+  {
+   "name": "book search results",
+   "pass": true,
+   "detail": "15"
+  },
+  {
+   "name": "backup has model weights",
+   "pass": true,
+   "detail": "262144"
+  },
+  {
+   "name": "restore steps",
+   "pass": true,
+   "detail": "4200 vs 4200"
+  },
+  {
+   "name": "restore weights exact",
+   "pass": true,
+   "detail": "hash equal"
+  },
+  {
+   "name": "restore books",
+   "pass": true,
+   "detail": "1 vs 1"
+  },
+  {
+   "name": "restore chat",
+   "pass": true,
+   "detail": "4 vs 4"
+  },
+  {
+   "name": "persistence after reload",
+   "pass": true,
+   "detail": "4200 vs 4200"
+  },
+  {
+   "name": "books persist",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "auto-train runs",
+   "pass": true,
+   "detail": "4200 -> 4739"
+  },
+  {
+   "name": "auto-train stops",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "external brain switch",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "external without url goes to settings",
+   "pass": true,
+   "detail": "settings"
+  },
+  {
+   "name": "external error message",
+   "pass": true,
+   "detail": "앗, 서버에 연결하지 못했어요. PC의 Ollama가 켜져 있는지, 같은 와이파이인지 확인해 주세요. (Failed to fetch)"
+  }
+ ],
+ "errors": [
+  "CONSOLE-error: Failed to load resource: net::ERR_UNSAFE_PORT"
+ ]
+}

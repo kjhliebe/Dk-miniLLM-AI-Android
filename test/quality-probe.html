@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>quality probe</title></head>
+<body><pre id="out">running…</pre>
+<script src="../assets/www/js/tokenizer.js"></script>
+<script src="../assets/www/js/model.js"></script>
+<script src="../assets/www/js/data.js"></script>
+<script>
+(function(){
+  var T=window.DKTokenizer, LM=window.DKTinyLM, DS=window.DKDataset;
+  var out={};
+  function run(ctx, emb, hidden, target, seed){
+    var text = window.DKDATA.get('novel').text + '\n' + window.DKDATA.get('dialogue').text;
+    var ds = new DS(text, ctx);
+    var m = new LM({ctx:ctx, emb:emb, hidden:hidden});
+    var s=seed||7;
+    var rand=function(){ s=(s*1103515245+12345)&0x7fffffff; return s/0x7fffffff; };
+    var t0=performance.now();
+    while(m.steps<target){ m.trainBatch(ds.sample(rand, 8)); }
+    var dt=(performance.now()-t0)/1000;
+    var samples=[];
+    for(var i=0;i<4;i++){
+      var seedText=['안녕','바다','나는','검'][i];
+      samples.push(m.generate(T.encode(seedText,true),{maxTokens:60,temp:0.9,topK:8,rand:rand,stopAtSentence:false}).text);
+    }
+    return {params:m.paramCount(), steps:m.steps, loss:+m.loss.toFixed(3), stepsPerSec:+(m.steps/dt).toFixed(0), sec:+dt.toFixed(2), samples:samples};
+  }
+  try{
+    out.small_500=run(12,16,96,500,11);
+    out.ctx16_5000=run(16,24,128,5000,12);
+    out.ctx16_20000=run(16,24,128,20000,13);
+  }catch(e){ out.error=String(e&&e.stack||e); }
+  document.getElementById('out').textContent=JSON.stringify(out,null,1);
+  window.__DONE__=true;
+})();
+</script></body></html>

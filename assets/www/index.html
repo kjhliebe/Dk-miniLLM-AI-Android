@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#12100e">
+<title>다마고치 AI 단독형</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%9A%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" id="logo">🥚</span>
+      <div class="brand-text">
+        <b>다마고치 AI</b>
+        <span>단독형 · 폰에서 혼자 학습</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="pill-stage">🥚 알</span>
+      <button class="icon-btn" id="btn-help" type="button" aria-label="도움말">?</button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= 다마고치 ================= -->
+    <section class="screen active" id="screen-pet">
+
+      <div class="pet-stage" id="pet-stage" data-char="gwangma" data-stage="egg">
+        <div class="fx" aria-hidden="true">
+          <span class="fx-moon"></span>
+          <span class="fx-glow"></span>
+          <span class="fx-spark s1"></span><span class="fx-spark s2"></span>
+          <span class="fx-spark s3"></span><span class="fx-spark s4"></span>
+          <span class="fx-ground"></span>
+        </div>
+        <div class="bubble" id="bubble">안녕! 나는 아직 알이야.<br>밥을 주면 조금씩 자랄 거야.</div>
+        <div class="char-wrap">
+          <div class="char" id="char-emoji">🥚</div>
+          <div class="char-shadow"></div>
+        </div>
+        <div class="stage-name" id="stage-name">🥚 알</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">성장 단계</span>
+          <span class="card-hint" id="next-stage-hint">다음 단계까지 100스텝</span>
+        </div>
+        <div class="ladder" id="ladder"></div>
+        <div class="progress"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="stats">
+          <div class="stat"><label>스텝</label><b id="stat-steps">0</b></div>
+          <div class="stat"><label>Loss</label><b id="stat-loss">4.80</b></div>
+          <div class="stat"><label>학습 글자</label><b id="stat-chars">0</b></div>
+          <div class="stat"><label>파라미터</label><b id="stat-params">-</b></div>
+        </div>
+        <canvas id="loss-chart" height="88"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">밥 주기</span>
+          <span class="card-hint" id="train-status">대기 중</span>
+        </div>
+        <div class="feed-row">
+          <button class="btn feed" type="button" data-steps="100"><b>+100</b><span>한 입</span></button>
+          <button class="btn feed" type="button" data-steps="500"><b>+500</b><span>한 그릇</span></button>
+          <button class="btn feed" type="button" data-steps="1000"><b>+1000</b><span>한 상</span></button>
+        </div>
+        <div class="train-bar"><div class="train-bar-fill" id="train-bar-fill"></div></div>
+        <label class="switch-row" for="switch-auto">
+          <span class="switch-text"><b>♾️ 무한 연속 학습</b><small>앱을 켜 둔 동안 계속 학습하고 자동 저장해요</small></span>
+          <span class="switch"><input type="checkbox" id="switch-auto"><i></i></span>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">친구 고르기</span>
+          <span class="card-hint">테마가 함께 바뀌어요</span>
+        </div>
+        <div class="char-picker" id="char-picker">
+          <button class="char-card" type="button" data-char="gwangma">
+            <span class="cc-emoji">🗡️</span>
+            <b>광마</b><small>중원 달밤</small>
+          </button>
+          <button class="char-card" type="button" data-char="dragon">
+            <span class="cc-emoji">🐉</span>
+            <b>레드 드래곤</b><small>용암 레어</small>
+          </button>
+          <button class="char-card" type="button" data-char="cat">
+            <span class="cc-emoji">🐱</span>
+            <b>냥이</b><small>평화로운 정원</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">학습 데이터</span>
+          <span class="card-hint" id="dataset-size">-</span>
+        </div>
+        <div class="chips" id="dataset-chips"></div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="btn-paste-data">✍️ 직접 붙여넣기</button>
+          <button class="btn" type="button" id="btn-open-file">📄 .txt/.md 불러오기</button>
+          <button class="btn" type="button" id="btn-go-collect">🌐 인터넷 자료</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 채팅 ================= -->
+    <section class="screen" id="screen-chat">
+      <div class="chat-top">
+        <div class="segmented" id="brain-segment">
+          <button class="seg active" type="button" data-brain="local">🥚 내장 AI</button>
+          <button class="seg" type="button" data-brain="external">🧠 외부 두뇌</button>
+        </div>
+        <label class="switch-row compact" for="switch-search">
+          <span class="switch-text"><b>🌐 웹 검색</b><small id="search-hint">켜면 답하기 전에 인터넷에서 찾아봐요</small></span>
+          <span class="switch"><input type="checkbox" id="switch-search"><i></i></span>
+        </label>
+      </div>
+
+      <div class="chat-log" id="chat-log"></div>
+
+      <div class="suggest" id="suggest">
+        <button type="button" data-say="안녕?">안녕?</button>
+        <button type="button" data-say="오늘 기분 어때?">오늘 기분 어때?</button>
+        <button type="button" data-say="너 뭐 알아?">너 뭐 알아?</button>
+        <button type="button" data-say="ESP32 알려줘">ESP32 알려줘</button>
+      </div>
+
+      <form class="chat-input" id="chat-form" autocomplete="off">
+        <textarea id="chat-input" rows="1" placeholder="말을 걸어 보세요"></textarea>
+        <button class="send-btn" type="submit" aria-label="보내기">➤</button>
+      </form>
+      <div class="chat-foot" id="chat-foot">내장 AI · 0스텝 · 🥚 알</div>
+    </section>
+
+    <!-- ================= 내 책장 ================= -->
+    <section class="screen" id="screen-books">
+
+      <div class="card collect">
+        <div class="card-head">
+          <span class="card-title">🌐 인터넷 자료 수집</span>
+          <span class="card-hint">키워드 또는 주소</span>
+        </div>
+        <div class="input-row">
+          <input type="text" id="collect-input" placeholder="예: 아두이노, ESP32, https://…" autocomplete="off">
+          <button class="btn primary" type="button" id="btn-collect">가져오기</button>
+        </div>
+        <div class="collect-preview" id="collect-preview" hidden>
+          <div class="cp-head"><b id="cp-title">-</b><span id="cp-meta"></span></div>
+          <p class="cp-body" id="cp-body"></p>
+          <div class="btn-row">
+            <button class="btn" type="button" id="btn-collect-train">📚 학습 데이터에 추가</button>
+            <button class="btn" type="button" id="btn-collect-book">📖 책장에 저장</button>
+          </div>
+        </div>
+        <p class="fine">위키백과 문서를 깨끗한 글만 골라 가져와요. 주소를 넣으면 그 페이지의 글도 뽑아요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">책장 검색</span>
+          <span class="card-hint" id="book-count">0권</span>
+        </div>
+        <div class="input-row">
+          <input type="text" id="book-search" placeholder="책 내용에서 찾기 (예: 물때, 센서)" autocomplete="off">
+          <button class="btn" type="button" id="btn-book-search">찾기</button>
+        </div>
+        <div class="search-results" id="search-results"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">내 책장</span>
+          <span class="card-hint">폰에 저장 · 백업에 포함</span>
+        </div>
+        <div class="book-list" id="book-list"></div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="btn-book-file">📄 .txt/.md 추가</button>
+          <button class="btn" type="button" id="btn-book-paste">✍️ 붙여넣기</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 설정 ================= -->
+    <section class="screen" id="screen-settings">
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">🧠 두뇌 설정</span></div>
+        <div class="segmented wide" id="brain-segment2">
+          <button class="seg active" type="button" data-brain="local">🥚 내장 AI</button>
+          <button class="seg" type="button" data-brain="external">🧠 외부 두뇌</button>
+        </div>
+        <div class="field">
+          <label for="ext-url">서버 주소</label>
+          <input type="url" id="ext-url" placeholder="http://192.168.0.10:11434" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="ext-model">모델 이름</label>
+          <input type="text" id="ext-model" placeholder="qwen2.5:3b" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="ext-key">API 키 (선택 · OpenAI 호환 서버만)</label>
+          <input type="password" id="ext-key" placeholder="sk-…" autocomplete="off">
+        </div>
+        <div class="btn-row">
+          <button class="btn" type="button" id="btn-ext-test">연결 테스트</button>
+          <button class="btn" type="button" id="btn-ext-save">저장</button>
+        </div>
+        <p class="fine" id="ext-status">PC나 라즈베리파이에서 Ollama를 켜 두면 폰에서 똑똑한 대화를 할 수 있어요. 같은 와이파이에서 <code>OLLAMA_HOST=0.0.0.0</code> 로 실행하세요. 인터넷 주소(https API)도 그대로 넣을 수 있어요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">💾 백업 &amp; 복원</span>
+          <span class="card-hint" id="autosave-state">자동 저장 켜짐</span>
+        </div>
+        <div class="btn-row col">
+          <button class="btn primary" type="button" id="btn-export">📤 백업 내보내기</button>
+          <button class="btn" type="button" id="btn-import">📥 백업 불러오기</button>
+        </div>
+        <p class="fine" id="backup-info">모델 가중치, 스텝, 캐릭터, 대화 기록, 학습 글, 책장이 모두 한 파일에 담겨요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="card-title">📊 이 기기의 상태</span></div>
+        <div class="kv"><span>모델</span><b id="kv-model">자모 MLP · 68k</b></div>
+        <div class="kv"><span>학습 스텝</span><b id="kv-steps">0</b></div>
+        <div class="kv"><span>현재 Loss</span><b id="kv-loss">-</b></div>
+        <div class="kv"><span>저장 위치</span><b id="kv-store">폰 내부</b></div>
+        <div class="kv"><span>앱 버전</span><b id="kv-version">1.0.0</b></div>
+        <div class="btn-row col" style="margin-top:10px">
+          <button class="btn danger" type="button" id="btn-reset">🔄 알부터 다시 시작</button>
+        </div>
+      </div>
+
+      <p class="fine center">다마고치 AI 단독형 · 인터넷 없이 폰에서만 학습해요.<br>자료를 모으거나 외부 두뇌를 쓸 때만 인터넷을 사용합니다.</p>
+
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" type="button" data-tab="pet"><span>🐣</span>다마고치</button>
+    <button class="tab" type="button" data-tab="chat"><span>💬</span>채팅</button>
+    <button class="tab" type="button" data-tab="books"><span>📚</span>내 책장</button>
+    <button class="tab" type="button" data-tab="settings"><span>⚙️</span>설정</button>
+  </nav>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<script src="js/tokenizer.js"></script>
+<script src="js/model.js"></script>
+<script src="js/data.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

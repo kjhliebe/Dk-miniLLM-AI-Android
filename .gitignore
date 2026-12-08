@@ -1,0 +1,19 @@
+# 빌드 산출물
+build/
+.gradle/
+*.apk.idsig
+*.dex
+*.class
+
+# 서명 비밀정보 — 절대 커밋 금지
+keystore/
+signing.env
+*.jks
+*.keystore
+local.properties
+.properties
+
+# 로그 / 로컬 설정
+*.log
+.DS_Store
+.idea/

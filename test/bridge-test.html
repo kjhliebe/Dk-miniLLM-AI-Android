@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>bridge test</title></head>
+<body>
+<pre id="out">running…</pre>
+<script>
+/* 안드로이드 다리(DK)를 흉내 내서 JS 쪽 계약을 검증한다 */
+(function () {
+  var store = {};
+  var results = {};
+  window.DK = {
+    version: function () { return '1.0.0'; },
+    saveState: function (name, data) { store[name] = data; return true; },
+    loadState: function (name) { return store[name] === undefined ? null : store[name]; },
+    clearState: function () { store = {}; },
+    getResult: function (id) { var v = results[id]; delete results[id]; return v; },
+    toast: function () {},
+    exportBackup: function (json, name, id) {
+      results[id] = JSON.stringify({ ok: true, path: name, uri: 'content://doc/1' });
+      setTimeout(function () { window.__dkcb(id); }, 20);
+    },
+    importBackup: function (id) {
+      results[id] = JSON.stringify({ ok: true, name: 'dk-tamagotchi-backup-20261208-1010.json', text: store.__lastBackup || '{}' });
+      setTimeout(function () { window.__dkcb(id); }, 20);
+    },
+    pickTextFile: function (id) {
+      results[id] = JSON.stringify({ ok: true, name: '내책.txt', text: '가나다라마바사 아자차카타파하 충분히 긴 책 내용입니다.' });
+      setTimeout(function () { window.__dkcb(id); }, 20);
+    },
+    fetchArticle: function (q, id) {
+      results[id] = JSON.stringify({ ok: true, title: 'ESP32', url: 'https://ko.wikipedia.org/wiki/ESP32', source: '위키백과', text: 'ESP32는 와이파이 칩이다. '.repeat(20) });
+      setTimeout(function () { window.__dkcb(id); }, 20);
+    },
+    webSearch: function (q, id) {
+      results[id] = JSON.stringify({ ok: true, query: q, items: [{ title: 'ESP32', snippet: 'ESP32는 와이파이 칩', url: 'https://ko.wikipedia.org/wiki/ESP32', source: '위키백과' }] });
+      setTimeout(function () { window.__dkcb(id); }, 20);
+    },
+    httpGet: function (url, id) {
+      results[id] = JSON.stringify({ ok: false, error: '연결 실패(테스트)' });
+      setTimeout(function () { window.__dkcb(id); }, 20);
+    },
+    httpPost: function (url, h, b, id) {
+      results[id] = JSON.stringify({ ok: true, status: 200, body: JSON.stringify({ message: { content: '안녕! 나는 외부 두뇌야.' } }) });
+      setTimeout(function () { window.__dkcb(id); }, 20);
+    }
+  };
+  window.__lastBackupSetter = function (v) { store.__lastBackup = v; };
+})();
+</script>
+<script src="../assets/www/js/bridge.js"></script>
+<script>
+(function () {
+  var out = [];
+  function ok(name, cond, detail) { out.push({ name: name, pass: !!cond, detail: detail === undefined ? '' : String(detail) }); }
+  var B = window.DKBridge;
+  (async function () {
+    try {
+      ok('native flag', B.native === true, B.version());
+      ok('save/load state', B.saveState('app', '{"a":1}') && B.loadState('app') === '{"a":1}', B.loadState('app'));
+
+      var ex = await B.exportBackup('{"hello":"세계"}', 'dk-tamagotchi-backup-20261208.json');
+      ok('exportBackup resolves', ex.ok === true && ex.path === 'dk-tamagotchi-backup-20261208.json', JSON.stringify(ex));
+
+      window.__lastBackupSetter('{"model":{"weights":{}},"books":[]}');
+      var im = await B.importBackup();
+      ok('importBackup resolves', im.ok && im.text.indexOf('"model"') > 0, im.name);
+      ok('importBackup filename', /dk-tamagotchi-backup-\d{8}-\d{4}\.json/.test(im.name), im.name);
+
+      var tf = await B.pickTextFile();
+      ok('pickTextFile', tf.ok && tf.name === '내책.txt' && tf.text.length > 10, tf.name);
+
+      var art = await B.fetchArticle('ESP32');
+      ok('fetchArticle', art.ok && art.source === '위키백과' && art.text.length > 100, art.title);
+
+      var sr = await B.webSearch('ESP32');
+      ok('webSearch items', sr.ok && sr.items.length === 1 && sr.items[0].title === 'ESP32', sr.items.length);
+
+      var post = await B.httpPost('http://x', {}, '{}');
+      ok('httpPost body', post.ok && JSON.parse(post.body).message.content.length > 0, post.status);
+
+      var failed = false;
+      try { await B.httpGet('http://bad'); } catch (e) { failed = /연결 실패/.test(e.message); }
+      ok('httpGet rejects with error', failed, 'rejected');
+
+      // 60초 타임아웃 장치는 실패 응답에도 걸리지 않아야 한다
+      ok('toast no-throw', (function () { try { B.toast('테스트'); return true; } catch (e) { return false; } })());
+    } catch (e) {
+      out.push({ name: 'exception', pass: false, detail: String(e && e.stack || e) });
+    }
+    var pass = out.filter(function (r) { return r.pass; }).length;
+    document.getElementById('out').textContent = JSON.stringify({ pass: pass, total: out.length, results: out }, null, 1);
+    window.__DONE__ = true;
+  })();
+})();
+</script>
+</body>
+</html>
